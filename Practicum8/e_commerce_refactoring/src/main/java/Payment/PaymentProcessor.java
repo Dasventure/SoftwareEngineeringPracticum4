@@ -16,6 +16,8 @@ public class PaymentProcessor {
 		PaymentMethod method = payment.getMethod();
 		payment.setAmount(payment.getAmount() + method.getCost());
 
+		checkExternalPayments(payment);
+
 		return success;
 	}
 	
