@@ -1,12 +1,9 @@
 package Payment;
 
+import Payment.Method.PaymentMethod;
+
 public class PaymentProcessor {
-	
-	ExternalPayments m_externalPayments;
-	
-	private static double m_cost_visa = 0.25;
-	private static double m_cost_mastercard = 0.2;
-	private static double m_cost_bancontact = 0.1;
+	private final ExternalPayments m_externalPayments;
 
 	public PaymentProcessor(ExternalPayments externalPayment) {
 		m_externalPayments = externalPayment;
@@ -14,46 +11,43 @@ public class PaymentProcessor {
 	
 	public boolean pay(Payment payment) {
 		boolean success = true;
-		payment.m_state = PaymentState.OPEN;
-		if (payment.m_type == "VISA") {
-			payment.m_amount += m_cost_visa;
-			if (m_externalPayments.visaPayment(payment)) {
-				payment.m_state = PaymentState.SUCCEED;
-			} else {
-				payment.m_state = PaymentState.FAILED;
-			}
-		} else if (payment.m_type == "MASTERCARD") {
-			payment.m_amount += m_cost_mastercard;
-			if (m_externalPayments.mastercardPayment(payment)) {
-				payment.m_state = PaymentState.SUCCEED;
-			} else {
-				payment.m_state = PaymentState.FAILED;
-			}
-		} else if (payment.m_type == "BANCONTACT") {
-			payment.m_amount += m_cost_bancontact;
-			if (m_externalPayments.bancontactPayment(payment)) {
-				payment.m_state = PaymentState.SUCCEED;
-			} else {
-				payment.m_state = PaymentState.FAILED;
-			}
-		} else if (payment.m_type == "OFFLINE") {
-			
-		}
-		
+		payment.setState(PaymentState.OPEN);
+
+		PaymentMethod method = payment.getMethod();
+		payment.setAmount(payment.getAmount() + method.getCost());
+
 		return success;
 	}
 	
 	public void setOfflinePayed(Payment payment) {
-		if (payment.m_type == "OFFLINE") {
-			payment.m_state = PaymentState.SUCCEED;
+		if (payment.getMethod().getType() == "OFFLINE") {
+			payment.setState(PaymentState.SUCCEED);
 		}
 	}
 	
 	public void cancelPayment(Payment payment) {
-		payment.m_state = PaymentState.ABORTED;
+		payment.setState(PaymentState.ABORTED);
 	}
 	
 	public PaymentState getPaymentState(Payment payment) {
-		return payment.m_state;
+		return payment.getState();
+	}
+
+	private void checkExternalPayments(Payment payment) {
+		if (m_externalPayments.visaPayment(payment)) {
+			payment.setState(PaymentState.SUCCEED);
+		} else {
+			payment.setState(PaymentState.FAILED);
+		}
+		if (m_externalPayments.mastercardPayment(payment)) {
+			payment.setState(PaymentState.SUCCEED);
+		} else {
+			payment.setState(PaymentState.FAILED);
+		}
+		if (m_externalPayments.bancontactPayment(payment)) {
+			payment.setState(PaymentState.SUCCEED);
+		} else {
+			payment.setState(PaymentState.FAILED);
+		}
 	}
 }
