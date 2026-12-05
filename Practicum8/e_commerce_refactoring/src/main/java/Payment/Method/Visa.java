@@ -17,6 +17,6 @@ public class Visa extends PaymentMethod {
 
     @Override
     public boolean pay(Payment payment, ExternalPayments externalPayments) {
-        return false;
+        return externalPayments.visaPayment(payment);
     }
 }
