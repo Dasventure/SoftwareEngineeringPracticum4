@@ -1,5 +1,6 @@
 package Payment;
 
+import Payment.Method.Offline;
 import Payment.Method.PaymentMethod;
 
 public class PaymentProcessor {
@@ -14,15 +15,21 @@ public class PaymentProcessor {
 		payment.setState(PaymentState.OPEN);
 
 		PaymentMethod method = payment.getMethod();
-		payment.setAmount(payment.getAmount() + method.getCost());
 
-		checkExternalPayments(payment);
+		if (!(method instanceof Offline)) {
+			payment.setAmount(payment.getAmount() + method.getCost());
+			if (method.pay(payment, m_externalPayments)) {
+				payment.setState(PaymentState.SUCCEED);
+			} else {
+				payment.setState(PaymentState.FAILED);
+			}
+		}
 
 		return success;
 	}
 	
 	public void setOfflinePayed(Payment payment) {
-		if (payment.getMethod().getType() == "OFFLINE") {
+		if (payment.getMethod() instanceof Offline) {
 			payment.setState(PaymentState.SUCCEED);
 		}
 	}
@@ -33,23 +40,5 @@ public class PaymentProcessor {
 	
 	public PaymentState getPaymentState(Payment payment) {
 		return payment.getState();
-	}
-
-	private void checkExternalPayments(Payment payment) {
-		if (m_externalPayments.visaPayment(payment)) {
-			payment.setState(PaymentState.SUCCEED);
-		} else {
-			payment.setState(PaymentState.FAILED);
-		}
-		if (m_externalPayments.mastercardPayment(payment)) {
-			payment.setState(PaymentState.SUCCEED);
-		} else {
-			payment.setState(PaymentState.FAILED);
-		}
-		if (m_externalPayments.bancontactPayment(payment)) {
-			payment.setState(PaymentState.SUCCEED);
-		} else {
-			payment.setState(PaymentState.FAILED);
-		}
 	}
 }

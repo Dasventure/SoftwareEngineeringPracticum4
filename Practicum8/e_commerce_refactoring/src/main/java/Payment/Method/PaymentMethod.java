@@ -1,5 +1,8 @@
 package Payment.Method;
 
+import Payment.ExternalPayments;
+import Payment.Payment;
+
 public abstract class PaymentMethod {
     private final String m_type;
 
@@ -11,7 +14,7 @@ public abstract class PaymentMethod {
         return m_type;
     }
 
-    public double getCost() {
-        return 0;
-    }
+    public abstract double getCost();
+
+    public abstract boolean pay(Payment payment, ExternalPayments externalPayments);
 }
